@@ -7,6 +7,7 @@ import static edu.wpi.first.units.Units.Seconds;
 import static edu.wpi.first.units.Units.Volts;
 
 import java.util.Arrays;
+import java.util.function.DoubleSupplier;
 
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
@@ -71,6 +72,8 @@ public class ShooterFlywheelSubsystem extends SubsystemBase {
     private double filteredFeedRPM = 0.0;
     private double feedReadyStartSec = Double.NaN;
     private boolean feedReady = false;
+    private DoubleSupplier distanceRpmTrimSupplier =
+        () -> Constants.ShooterTune.DISTANCE_RPM_TRIM_DEFAULT;
 
     @SuppressWarnings("removal")
     public ShooterFlywheelSubsystem() {
@@ -158,11 +161,34 @@ public class ShooterFlywheelSubsystem extends SubsystemBase {
     }
 
     public double getRecommendedRPMForDistanceMeters(double distanceMeters) {
+        double baseRecommendedRpm = getBaseRecommendedRPMForDistanceMeters(distanceMeters);
+        if (!Double.isFinite(baseRecommendedRpm) || Math.abs(baseRecommendedRpm) < 1e-6) {
+            return 0.0;
+        }
+
+        return clampToConfiguredRange(baseRecommendedRpm + getDistanceRpmTrimRPM());
+    }
+
+    public double getBaseRecommendedRPMForDistanceMeters(double distanceMeters) {
         Double recommendedRpm = distanceToRpmLookup.get(distanceMeters);
         if (recommendedRpm == null || !Double.isFinite(recommendedRpm)) {
             return 0.0;
         }
         return recommendedRpm;
+    }
+
+    public void setDistanceRpmTrimSupplier(DoubleSupplier trimSupplier) {
+        if (trimSupplier == null) {
+            distanceRpmTrimSupplier = () -> Constants.ShooterTune.DISTANCE_RPM_TRIM_DEFAULT;
+            return;
+        }
+
+        distanceRpmTrimSupplier = trimSupplier;
+    }
+
+    public double getDistanceRpmTrimRPM() {
+        double trimRpm = distanceRpmTrimSupplier.getAsDouble();
+        return Double.isFinite(trimRpm) ? trimRpm : Constants.ShooterTune.DISTANCE_RPM_TRIM_DEFAULT;
     }
 
     public double getCurrentRPM() {
@@ -266,6 +292,7 @@ public class ShooterFlywheelSubsystem extends SubsystemBase {
         SmartDashboard.putNumber("Shooter/TargetRPM", activeTargetRPM);
         SmartDashboard.putNumber("Shooter/CurrentRPM", currentRPM);
         SmartDashboard.putNumber("Shooter/ErrorRPM", activeTargetRPM - currentRPM);
+        SmartDashboard.putNumber(Constants.ShooterTune.DISTANCE_RPM_TRIM_KEY, getDistanceRpmTrimRPM());
         // SmartDashboard.putNumber("Shooter/RPMSlope", rpmSlope);
         // SmartDashboard.putBoolean("Shooter/UsingBoost", usingBoost);
         // SmartDashboard.putNumber("Shooter/Vbat", vbat);

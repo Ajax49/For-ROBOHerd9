@@ -112,6 +112,7 @@ public class RobotContainer {
     private double cachedHubTagDistanceTimestampSec = Double.NEGATIVE_INFINITY;
     private GenericEntry shooterCalibrationTargetRpmEntry;
     private GenericEntry shooterCalibrationFeedEnabledEntry;
+    private GenericEntry shooterDistanceRpmTrimEntry;
 
     public RobotContainer() {
 
@@ -688,7 +689,10 @@ private Pose2d getAllianceOutpostPose() {
         }
 
         cachedHubCenterEstimate =
-            HubTagVision.estimateCurrentAllianceHubCenterRobotSpace(Constants.Vision.Front.LIMELIGHT_NAME);
+            HubTagVision.estimatePreferredFuelHubCenterRobotSpace(
+                Constants.Vision.Front.LIMELIGHT_NAME,
+                drivetrain.getPose()
+            );
         cachedHubTagDistanceTimestampSec = nowSec;
         return cachedHubCenterEstimate;
     }
@@ -767,6 +771,7 @@ private Pose2d getAllianceOutpostPose() {
         SmartDashboard.putBoolean("AutoShoot/ShooterCalibrationFeedEnabled", false);
         SmartDashboard.putBoolean("AutoShoot/ShooterCalibrationForceFeed", false);
         SmartDashboard.putBoolean("AutoShoot/ShooterCalibrationReadyToFeed", false);
+        SmartDashboard.putNumber(Constants.ShooterTune.DISTANCE_RPM_TRIM_KEY, Constants.ShooterTune.DISTANCE_RPM_TRIM_DEFAULT);
 
         Shuffleboard.getTab("Hub Calibration")
             .addString("Calibration State", () -> SmartDashboard.getString("AutoShoot/ShooterCalibrationState", "Idle"))
@@ -921,6 +926,16 @@ private Pose2d getAllianceOutpostPose() {
             .withPosition(6, 0)
             .withSize(2, 1)
             .getEntry();
+        shooterDistanceRpmTrimEntry = Shuffleboard.getTab("Hub Calibration")
+            .add("Distance RPM Trim", Constants.ShooterTune.DISTANCE_RPM_TRIM_DEFAULT)
+            .withWidget(BuiltInWidgets.kTextView)
+            .withPosition(4, 7)
+            .withSize(2, 1)
+            .getEntry();
+        shooterDistanceRpmTrimEntry.getTopic().setPersistent(false);
+        shooterFlywheel.setDistanceRpmTrimSupplier(
+            () -> shooterDistanceRpmTrimEntry.getDouble(Constants.ShooterTune.DISTANCE_RPM_TRIM_DEFAULT)
+        );
         Shuffleboard.getTab("Hub Calibration")
             .addString(
                 "Shooter Cal State",
@@ -1001,6 +1016,10 @@ private Pose2d getAllianceOutpostPose() {
         Shuffleboard.getTab("Hub Calibration")
             .addString("Shooter Cal Feed Help", () -> "Right-stick click = manual feed")
             .withPosition(6, 6)
+            .withSize(2, 1);
+        Shuffleboard.getTab("Hub Calibration")
+            .addString("Distance Trim Help", () -> "Adjust in 25-50 RPM steps; default = 0")
+            .withPosition(6, 7)
             .withSize(2, 1);
     }
 

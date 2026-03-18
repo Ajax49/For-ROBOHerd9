@@ -111,6 +111,7 @@ public final class Constants {
         public static final String MAX_RPM_KEY = "Shooter/Tune/MaxRPM";
         public static final String DISTANCE_POINT_METERS_KEY_PREFIX = "Shooter/Tune/DistancePointMeters/";
         public static final String RPM_POINT_KEY_PREFIX = "Shooter/Tune/RpmPoint/";
+        public static final String DISTANCE_RPM_TRIM_KEY = "Shooter/Tune/DistanceRPMTrim";
 
         public static final double AT_SPEED_TOL_RPM_DEFAULT = 125.0;
         public static final double AT_SPEED_STABLE_SEC_DEFAULT = 0.03;
@@ -160,6 +161,7 @@ public final class Constants {
         public static final boolean FOLLOWER_INVERTED_DEFAULT = false;
         public static final double FEED_READY_TOL_RPM_DEFAULT = 175.0;
         public static final double FEED_DROPOUT_TOL_RPM_DEFAULT = 325.0;
+        public static final double DISTANCE_RPM_TRIM_DEFAULT = 0.0;
         public static final double[] DISTANCE_POINT_METERS_DEFAULTS = {
             2.3 ,2.65,2.85 ,3.1, 3.4 , 5.6
         };

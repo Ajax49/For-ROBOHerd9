@@ -61,7 +61,7 @@ public class AlignToFuelHubCommand extends Command {
 
         txPid.reset();
 
-        hubTagIds = FieldGeometry.getFuelHubAllTagIds();
+        hubTagIds = FieldGeometry.getAllFuelHubTagIds();
         lastGoodDirectCenterErrorDeg = Double.NaN;
         lastGoodDirectCenterTimestampSec = Double.NEGATIVE_INFINITY;
         lastGoodDirectDistanceMeters = Double.NaN;
@@ -76,7 +76,7 @@ public class AlignToFuelHubCommand extends Command {
         double nowSec = Timer.getFPGATimestamp();
         double omega;
         HubTagVision.HubCenterEstimate directEstimate =
-            HubTagVision.estimateHubCenterRobotSpace(FRONT_LIMELIGHT, hubTagIds);
+            HubTagVision.estimatePreferredFuelHubCenterRobotSpace(FRONT_LIMELIGHT, drivetrain.getPose());
         boolean usingLatchedDirectAim = false;
         double centerErrorDeg = Double.NaN;
         double distanceMeters = directEstimate.distanceMeters();

@@ -226,6 +226,22 @@ public final class FieldGeometry {
                 : getRedFuelHubAllTagIds();
     }
 
+    public static int[][] getFuelHubAllTagIdCandidates() {
+        return new int[][] {
+            getFuelHubAllTagIds(),
+            isBlue() ? getRedFuelHubAllTagIds() : getBlueFuelHubAllTagIds()
+        };
+    }
+
+    public static int[] getAllFuelHubTagIds() {
+        int[] blueIds = getBlueFuelHubAllTagIds();
+        int[] redIds = getRedFuelHubAllTagIds();
+        int[] allIds = new int[blueIds.length + redIds.length];
+        System.arraycopy(blueIds, 0, allIds, 0, blueIds.length);
+        System.arraycopy(redIds, 0, allIds, blueIds.length, redIds.length);
+        return allIds;
+    }
+
     public static int[][] getFuelHubTagIdCandidates() {
         return new int[][] {
             getFuelHubTagIds(),
